@@ -1,0 +1,43 @@
+name: menubar_kit
+description: macOS menu bar items with native menus, required accessibility labels, and popover panels drawn entirely with Flutter widgets.
+version: 0.1.0
+repository: https://github.com/joellemd/menubar_kit
+issue_tracker: https://github.com/joellemd/menubar_kit/issues
+
+topics:
+  - macos
+  - menu-bar
+  - tray
+  - desktop
+
+screenshots:
+  - description: Four menu bar panels drawn with Flutter widgets.
+    path: doc/screenshots/hero.png
+  - description: A status panel with tabs, cards, switches and a gauge.
+    path: doc/screenshots/status_panel.png
+  - description: A list of virtual machines with live usage bars.
+    path: doc/screenshots/instances_panel.png
+  - description: A music player with a hand-drawn disc and waveform.
+    path: doc/screenshots/now_playing_panel.png
+  - description: A system monitor with custom-painted charts.
+    path: doc/screenshots/system_panel.png
+  - description: A native right-click menu.
+    path: doc/screenshots/native_menu.png
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+  flutter: ">=3.19.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      macos:
+        pluginClass: MenubarKitPlugin

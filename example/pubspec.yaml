@@ -1,0 +1,23 @@
+name: menubar_kit_example
+description: Example app for menubar_kit.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  menubar_kit:
+    path: ../
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/orbit_template.png
+    - assets/orbit_color.png
