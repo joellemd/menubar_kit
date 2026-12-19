@@ -1,3 +1,7 @@
+## 0.1.1
+
+- README images load from GitHub, so they show on pub.dev.
+
 ## 0.1.0
 
 First release.

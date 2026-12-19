@@ -3,7 +3,7 @@
 Menu bar items for Flutter apps on macOS: native menus that take Dart
 callbacks, and optional panels drawn entirely with Flutter widgets.
 
-![Four menu bar panels built with menubar_kit: a status center, a list of virtual machines, a music player and a system monitor](doc/screenshots/hero.png)
+![Four menu bar panels built with menubar_kit: a status center, a list of virtual machines, a music player and a system monitor](https://raw.githubusercontent.com/joellemd/menubar_kit/main/doc/screenshots/hero.png)
 
 ```dart
 await MenubarItem.create(
@@ -37,25 +37,25 @@ The charts, the vinyl disc, the waveform and the status dots are drawn with
 
 ### Status Center: tabs, cards, switches and a gauge
 
-![Status Center panel](doc/screenshots/status_panel.png)
+![Status Center panel](https://raw.githubusercontent.com/joellemd/menubar_kit/main/doc/screenshots/status_panel.png)
 
 ### Instances: a list of virtual machines with live usage bars
 
-![Instances panel](doc/screenshots/instances_panel.png)
+![Instances panel](https://raw.githubusercontent.com/joellemd/menubar_kit/main/doc/screenshots/instances_panel.png)
 
 ### Now Playing: a hand-drawn disc and a waveform scrubber
 
-![Now Playing panel](doc/screenshots/now_playing_panel.png)
+![Now Playing panel](https://raw.githubusercontent.com/joellemd/menubar_kit/main/doc/screenshots/now_playing_panel.png)
 
 ### System: a live line chart, a donut, a battery gauge and network bars
 
-![System panel](doc/screenshots/system_panel.png)
+![System panel](https://raw.githubusercontent.com/joellemd/menubar_kit/main/doc/screenshots/system_panel.png)
 
 ### Native menu and custom logos
 
 | Native right-click menu | Menu bar icons: two asset logos, a logo drawn in code, an SF Symbol |
 | --- | --- |
-| ![Native menu](doc/screenshots/native_menu.png) | ![Menu bar icons](doc/screenshots/menu_bar_icons.png) |
+| ![Native menu](https://raw.githubusercontent.com/joellemd/menubar_kit/main/doc/screenshots/native_menu.png) | ![Menu bar icons](https://raw.githubusercontent.com/joellemd/menubar_kit/main/doc/screenshots/menu_bar_icons.png) |
 
 ## Contents
 
@@ -86,7 +86,7 @@ The charts, the vinyl disc, the waveform and the status dots are drawn with
 
 ```yaml
 dependencies:
-  menubar_kit: ^0.1.0
+  menubar_kit: ^0.1.1
 ```
 
 That is all for menu bar items and menus. Panels need one extra function,
@@ -473,7 +473,7 @@ panels" after "No items", so that no engine is left waiting for reuse.
 | 5. All items removed, engines kept for reuse | 241.6 MB | 7.6 MB given back |
 | 6. `MenubarApp.releaseUnusedPanels()` | 123.3 MB | 118.3 MB given back, about 30 MB per engine |
 
-![Activity Monitor readings for each setup](doc/screenshots/memory_activity_monitor.png)
+![Activity Monitor readings for each setup](https://raw.githubusercontent.com/joellemd/menubar_kit/main/doc/screenshots/memory_activity_monitor.png)
 
 What this means:
 
