@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "log.h"
 #include "panel_window.h"
 #include "status_item.h"
 
@@ -197,9 +198,14 @@ class Hub : public StatusItemDelegate {
 
   void HandleClick(const std::string& item_id, const std::string& action,
                    const char* button, int x, int y) {
+    MENUBAR_LOG("%s: %s click, action %s", item_id.c_str(), button,
+                action.c_str());
     if (action == "panel") {
       PanelRuntime* runtime = EnsurePanel(item_id);
       if (runtime == nullptr) return;
+      MENUBAR_LOG("%s: panel visible %d, just closed by focus %d",
+                  item_id.c_str(), runtime->window->IsVisible(),
+                  runtime->window->JustClosedByFocusLoss());
       if (runtime->window->IsVisible()) {
         runtime->window->Hide();
       } else if (!runtime->window->JustClosedByFocusLoss()) {

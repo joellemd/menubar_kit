@@ -1,5 +1,7 @@
 #include "panel_window.h"
 
+#include "log.h"
+
 #include <algorithm>
 
 namespace {
@@ -99,6 +101,8 @@ void PanelWindow::Preload() {
 }
 
 void PanelWindow::OnFirstFrame() {
+  MENUBAR_LOG("%s: first frame (show pending: %d)", entrypoint_.c_str(),
+              show_pending_);
   has_first_frame_ = true;
   if (show_pending_) {
     show_pending_ = false;
@@ -107,9 +111,18 @@ void PanelWindow::OnFirstFrame() {
 }
 
 void PanelWindow::Show(int x, int y) {
+  MENUBAR_LOG("%s: show at %d,%d (visible flag %d, mapped %d, first frame %d)",
+              entrypoint_.c_str(), x, y,
+              gtk_widget_get_visible(GTK_WIDGET(window_)),
+              gtk_widget_get_mapped(GTK_WIDGET(window_)), has_first_frame_);
   if (IsVisible()) {
     gtk_window_present(window_);
     return;
+  }
+  // The desktop can unmap the window behind our back (minimize, close
+  // shortcut, workspace switch). Reset it so showing works again.
+  if (gtk_widget_get_visible(GTK_WIDGET(window_))) {
+    gtk_widget_hide(GTK_WIDGET(window_));
   }
   if (!has_first_frame_) {
     // Start the engine hidden; the window shows with its first frame.
@@ -126,6 +139,7 @@ void PanelWindow::ShowNow(int x, int y) {
   gtk_window_resize(window_, width_, height_);
   Place(x, y);
   gtk_widget_show(GTK_WIDGET(window_));
+  gtk_window_deiconify(window_);
   gtk_window_present(window_);
   // A view that was hidden keeps no picture: ask for a new one, or the
   // transparent window shows nothing.
@@ -135,14 +149,21 @@ void PanelWindow::ShowNow(int x, int y) {
 }
 
 void PanelWindow::Hide() {
+  MENUBAR_LOG("%s: hide (mapped %d)", entrypoint_.c_str(), IsVisible());
   show_pending_ = false;
-  if (!IsVisible()) return;
+  if (!gtk_widget_get_visible(GTK_WIDGET(window_))) return;
   gtk_widget_hide(GTK_WIDGET(window_));
   on_visibility_(false);
 }
 
 bool PanelWindow::IsVisible() const {
-  return gtk_widget_get_visible(GTK_WIDGET(window_));
+  // Visible to the user, not just flagged visible: on screen and not
+  // minimized.
+  GtkWidget* widget = GTK_WIDGET(window_);
+  if (!gtk_widget_get_mapped(widget)) return false;
+  GdkWindow* gdk_window = gtk_widget_get_window(widget);
+  return gdk_window == nullptr ||
+         (gdk_window_get_state(gdk_window) & GDK_WINDOW_STATE_ICONIFIED) == 0;
 }
 
 void PanelWindow::SetSize(int width, int height) {
@@ -157,6 +178,9 @@ bool PanelWindow::JustClosedByFocusLoss() const {
 }
 
 void PanelWindow::OnFocusOut() {
+  MENUBAR_LOG("%s: focus out after %lld ms", entrypoint_.c_str(),
+              static_cast<long long>(
+                  (g_get_monotonic_time() - shown_at_) / 1000));
   if (behavior_ == Behavior::kApplicationDefined || !IsVisible()) return;
   if (g_get_monotonic_time() - shown_at_ < kShowGraceMicros) return;
   closed_by_focus_at_ = g_get_monotonic_time();

@@ -1,5 +1,7 @@
 #include "status_item.h"
 
+#include "log.h"
+
 #include <unistd.h>
 
 #include <cstring>
@@ -550,6 +552,7 @@ void StatusItem::HandleMenuEvent(int id, const gchar* event_id) {
     return;
   }
   if (strcmp(event_id, "clicked") != 0) return;
+  MENUBAR_LOG("%s: menu entry %d clicked", id_.c_str(), id);
 
   if (id == open_panel_node_) {
     delegate_->OnOpenPanel(id_);
@@ -584,6 +587,7 @@ void StatusItem::HandleMenuEvent(int id, const gchar* event_id) {
 
 void StatusItem::HandleItemCall(const gchar* method, GVariant* parameters,
                                 GDBusMethodInvocation* invocation) {
+  MENUBAR_LOG("%s: tray called %s", id_.c_str(), method);
   if (strcmp(method, "Activate") == 0 ||
       strcmp(method, "SecondaryActivate") == 0) {
     gint32 x = 0, y = 0;

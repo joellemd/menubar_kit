@@ -516,7 +516,7 @@ already uses, so your users install nothing extra.
 | Shortcuts | Shown next to the item, with Ctrl in place of ⌘. Not triggered by the keyboard. |
 | Badges, subtitles, menu item tooltips | Not shown |
 | `item.showMenu()` | Does nothing: trays open menus themselves |
-| Left click with `onClick` or a panel | Depends on the tray. KDE calls `onClick` or opens the panel. Ubuntu's tray opens the menu on every click, so panel items get an **Open panel** entry at the top of their menu (rename it with `MenubarPanel(linuxMenuTitle: ...)`, or pass `null` if your menu has its own). |
+| Left click with `onClick` or a panel | Depends on the tray. KDE calls `onClick` or opens the panel on a single click. Ubuntu's tray opens the menu on a single click and calls the app on a **double click** (or a middle click), so there a double click opens the panel. Panel items also get an **Open panel** entry at the top of their menu (rename it with `MenubarPanel(linuxMenuTitle: ...)`, or pass `null` if your menu has its own). |
 | Panels | A borderless window next to the icon, closed by clicking elsewhere |
 | Keep running | Closing the main window hides it while the app has items |
 | `setShowInDock`, `activatesApp` | Do nothing: Linux has no Dock icon, and the panel window always takes focus |
@@ -537,6 +537,11 @@ icon, run the app under XWayland:
 ```sh
 GDK_BACKEND=x11 ./my_app
 ```
+
+Under XWayland, a panel whose engine starts on first open can fail to get
+an OpenGL context on some graphics drivers (we saw this in a virtual
+machine), and opens empty. Panels with `preload: true` start with the app
+and are not affected.
 
 ### Trying it
 
