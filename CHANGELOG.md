@@ -9,6 +9,9 @@
 - On Linux, `runMenubarPanel` paints a light or dark rounded background.
 - `menubar_kit_plugin_set_panel_plugin_registrant` lets Linux panels use the
   app's other plugins.
+- `MenubarPanel.linuxMenuTitle`: on Linux, panel items get an "Open panel"
+  menu entry, since Ubuntu's tray opens the menu on every click.
+- Panels draw a fresh frame each time they are shown.
 
 ## 0.1.1
 

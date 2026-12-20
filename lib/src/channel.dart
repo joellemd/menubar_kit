@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import 'events.dart';
@@ -47,6 +48,9 @@ class MenubarChannel {
         if (event != null) _events.add(event);
       case 'setVisible':
         visible.value = args == true;
+        // A panel shown again must draw a new frame: on Linux the window
+        // keeps no picture while it is hidden.
+        if (visible.value) SchedulerBinding.instance.scheduleForcedFrame();
       case 'onMessage':
         final map = args as Map<Object?, Object?>;
         _messages.add(MenubarMessage(map['from'] as String, map['data']));

@@ -516,7 +516,7 @@ already uses, so your users install nothing extra.
 | Shortcuts | Shown next to the item, with Ctrl in place of ⌘. Not triggered by the keyboard. |
 | Badges, subtitles, menu item tooltips | Not shown |
 | `item.showMenu()` | Does nothing: trays open menus themselves |
-| Left click with `onClick` or a panel | Calls `onClick` or opens the panel. Right click opens the menu. |
+| Left click with `onClick` or a panel | Depends on the tray. KDE calls `onClick` or opens the panel. Ubuntu's tray opens the menu on every click, so panel items get an **Open panel** entry at the top of their menu (rename it with `MenubarPanel(linuxMenuTitle: ...)`, or pass `null` if your menu has its own). |
 | Panels | A borderless window next to the icon, closed by clicking elsewhere |
 | Keep running | Closing the main window hides it while the app has items |
 | `setShowInDock`, `activatesApp` | Do nothing: Linux has no Dock icon, and the panel window always takes focus |

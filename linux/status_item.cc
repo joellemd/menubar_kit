@@ -346,8 +346,29 @@ void StatusItem::Update(FlValue* config) {
 
   nodes_.clear();
   nodes_.push_back(MenuNode());
+  open_panel_node_ = -1;
+
+  // Ubuntu's tray opens the menu on every click and never calls Activate,
+  // so a panel item gets a menu entry that opens the panel.
+  FlValue* panel = fl_value_lookup_string(config, "panel");
+  const char* open_title =
+      panel != nullptr && fl_value_get_type(panel) == FL_VALUE_TYPE_MAP
+          ? LookupString(panel, "linuxMenuTitle")
+          : nullptr;
+  if (open_title != nullptr && left_click_ == "panel") {
+    MenuNode open;
+    open.kind = MenuNode::Kind::kAction;
+    open.label = open_title;
+    open_panel_node_ = AddNode(std::move(open), 0);
+  }
+
   FlValue* menu = fl_value_lookup_string(config, "menu");
   if (menu != nullptr && fl_value_get_type(menu) == FL_VALUE_TYPE_LIST) {
+    if (open_panel_node_ != -1 && fl_value_get_length(menu) > 0) {
+      MenuNode separator;
+      separator.kind = MenuNode::Kind::kSeparator;
+      AddNode(std::move(separator), 0);
+    }
     BuildMenu(menu, 0);
   }
 
@@ -529,6 +550,11 @@ void StatusItem::HandleMenuEvent(int id, const gchar* event_id) {
     return;
   }
   if (strcmp(event_id, "clicked") != 0) return;
+
+  if (id == open_panel_node_) {
+    delegate_->OnOpenPanel(id_);
+    return;
+  }
 
   MenuNode& node = nodes_[id];
   if (node.kind == MenuNode::Kind::kAction && node.enabled) {

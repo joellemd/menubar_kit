@@ -32,6 +32,7 @@ class MenubarPanel {
     this.preload = true,
     this.animates = true,
     this.activatesApp = true,
+    this.linuxMenuTitle = 'Open panel',
   });
 
   final String entrypoint;
@@ -49,6 +50,12 @@ class MenubarPanel {
   /// focus.
   final bool activatesApp;
 
+  /// Linux only: the title of a menu entry that opens the panel, added at
+  /// the top of the item's menu. Ubuntu's tray opens the menu on every
+  /// click, so without it a tray click cannot open the panel. null leaves
+  /// it out, for menus that already have their own entry.
+  final String? linuxMenuTitle;
+
   Map<String, Object?> toMap() => {
         'entrypoint': entrypoint,
         'width': size.width,
@@ -57,6 +64,7 @@ class MenubarPanel {
         'preload': preload,
         'animates': animates,
         'activatesApp': activatesApp,
+        if (linuxMenuTitle != null) 'linuxMenuTitle': linuxMenuTitle,
       };
 }
 

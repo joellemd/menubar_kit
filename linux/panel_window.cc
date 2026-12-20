@@ -100,6 +100,9 @@ void PanelWindow::Show(int x, int y) {
   Place(x, y);
   gtk_widget_show(GTK_WIDGET(window_));
   gtk_window_present(window_);
+  // A view that was hidden keeps no picture: ask for a new one, or the
+  // transparent window shows nothing.
+  gtk_widget_queue_draw(GTK_WIDGET(view_));
   shown_at_ = g_get_monotonic_time();
   on_visibility_(true);
 }

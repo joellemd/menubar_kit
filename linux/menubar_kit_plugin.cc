@@ -150,6 +150,12 @@ class Hub : public StatusItemDelegate {
     HandleClick(item_id, item->second->left_click(), "left", x, y);
   }
 
+  void OnOpenPanel(const std::string& item_id) override {
+    // Always opens: the menu took the focus, which may just have closed
+    // the panel.
+    ShowPanel(item_id, 0, 0);
+  }
+
   void OnContextMenu(const std::string& item_id, int x, int y) override {
     auto item = items_.find(item_id);
     if (item == items_.end()) return;
@@ -256,7 +262,9 @@ class Hub : public StatusItemDelegate {
     for (auto& entry : panels_) {
       if (entry.second.get() != runtime) continue;
       Dispatch(EventMap(visible ? "panelOpened" : "panelClosed", entry.first));
-      if (!visible) SetVisible(runtime, false);
+      // Sent once the window is on screen, so the panel draws a fresh frame
+      // into it (runMenubarPanel schedules one when it becomes visible).
+      SetVisible(runtime, visible);
       return;
     }
   }

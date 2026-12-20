@@ -101,7 +101,12 @@ class _HomePageState extends State<HomePage> {
           linuxName: 'security-high'),
       label: _label(),
       menu: _menu(),
-      panel: const MenubarPanel(entrypoint: 'statusPanel', size: Size(380, 520)),
+      panel: const MenubarPanel(
+        entrypoint: 'statusPanel',
+        size: Size(380, 520),
+        // The menu below already has an Open panel entry.
+        linuxMenuTitle: null,
+      ),
     );
     _subscriptions
       ..add(item.events.listen(_onEvent))
