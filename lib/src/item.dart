@@ -18,10 +18,12 @@ enum MenubarPanelBehavior {
 }
 
 /// Optional: a popover under the item whose content is a Flutter widget tree.
+/// On Linux it is a borderless window next to the tray icon.
 ///
 /// The panel runs in its own Flutter engine, started at [entrypoint]: a
 /// top-level function in `lib/main.dart` marked `@pragma('vm:entry-point')`
-/// that calls [runMenubarPanel].
+/// that calls [runMenubarPanel]. On Linux, also list it in
+/// [startMenubarPanel] at the top of `main`.
 class MenubarPanel {
   const MenubarPanel({
     required this.entrypoint,
@@ -43,6 +45,8 @@ class MenubarPanel {
 
   /// Make the app active when the panel opens, so text fields get keyboard
   /// focus. In an app with a main window this also brings that window forward.
+  /// macOS only: on Linux the panel is a window of its own and always takes
+  /// focus.
   final bool activatesApp;
 
   Map<String, Object?> toMap() => {
@@ -56,7 +60,7 @@ class MenubarPanel {
       };
 }
 
-/// An item in the macOS menu bar.
+/// An item in the macOS menu bar, or in the system tray on Linux.
 ///
 /// ```dart
 /// final item = await MenubarItem.create(
@@ -169,6 +173,8 @@ class MenubarItem {
     return _send('updateItem');
   }
 
+  /// Opens the item's menu. macOS only: on Linux the tray opens menus itself
+  /// and apps cannot open one from code.
   Future<void> showMenu() => _channel.invoke<void>('showMenu', {'id': id});
 
   Future<void> remove() async {
@@ -255,7 +261,8 @@ class MenubarApp {
 
   /// On by default once an item exists: closing the main window no longer
   /// quits the app, so its menu bar items keep running. Clicking the Dock
-  /// icon, or calling [showMainWindow], brings the window back.
+  /// icon (macOS), or calling [showMainWindow], brings the window back. On
+  /// Linux, closing the window hides it.
   /// Pass false to let the app quit when its window closes.
   static Future<void> setKeepRunning(bool enabled) =>
       MenubarChannel.instance.invoke<void>('setKeepRunning', {'enabled': enabled});
@@ -271,7 +278,8 @@ class MenubarApp {
       await MenubarChannel.instance.invoke<int>('releaseUnusedPanels') ?? 0;
 
   /// false turns the app into a menu-bar-only app: no Dock icon and no app
-  /// menu. true brings them back. Takes effect immediately.
+  /// menu. true brings them back. Takes effect immediately. Does nothing on
+  /// Linux, which has no Dock icon.
   static Future<void> setShowInDock(bool show) =>
       MenubarChannel.instance.invoke<void>('setShowInDock', {'show': show});
 }

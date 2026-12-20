@@ -1,3 +1,15 @@
+## 0.2.0
+
+- Linux support: tray icons (StatusNotifierItem) with native menus over
+  D-Bus, and Flutter panels in a borderless window next to the icon. No
+  packages for users to install.
+- `startMenubarPanel(args, panels)`: on Linux every panel engine starts at
+  `main()`; call it first thing in `main` to hand it to its panel.
+- `MenubarIcon.sfSymbol(..., linuxName:)` names the icon to show on Linux.
+- On Linux, `runMenubarPanel` paints a light or dark rounded background.
+- `menubar_kit_plugin_set_panel_plugin_registrant` lets Linux panels use the
+  app's other plugins.
+
 ## 0.1.1
 
 - README images load from GitHub, so they show on pub.dev.

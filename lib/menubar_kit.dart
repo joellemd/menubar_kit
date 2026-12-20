@@ -1,4 +1,5 @@
-/// macOS menu bar items with native menus and panels drawn by Flutter.
+/// Menu bar items (macOS) and tray icons (Linux) with native menus and
+/// panels drawn by Flutter.
 library menubar_kit;
 
 export 'src/channel.dart' show MenubarMessage;
