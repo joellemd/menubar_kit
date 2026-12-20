@@ -12,6 +12,8 @@
 - `MenubarPanel.linuxMenuTitle`: on Linux, panel items get an "Open panel"
   menu entry, since Ubuntu's tray opens the menu on every click.
 - Panels draw a fresh frame each time they are shown.
+- On Linux, a panel window opens once its first frame is drawn, so panels
+  that start on first open are no longer empty.
 
 ## 0.1.1
 

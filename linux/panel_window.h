@@ -53,9 +53,11 @@ class PanelWindow {
   // GTK signal handlers; public so the C callbacks can reach them.
   void OnFocusOut();
   void OnDeleteEvent();
+  void OnFirstFrame();
 
  private:
   void Place(int x, int y);
+  void ShowNow(int x, int y);
 
   std::string entrypoint_;
   VisibilityCallback on_visibility_;
@@ -66,6 +68,14 @@ class PanelWindow {
   Behavior behavior_ = Behavior::kTransient;
   gint64 shown_at_ = 0;
   gint64 closed_by_focus_at_ = 0;
+
+  // Like Flutter's own Linux runner, the window is only shown once the view
+  // has drawn its first frame. Shown earlier, the view gets no OpenGL
+  // context and stays empty.
+  bool has_first_frame_ = false;
+  bool show_pending_ = false;
+  int pending_x_ = 0;
+  int pending_y_ = 0;
 };
 
 #endif  // MENUBAR_KIT_PANEL_WINDOW_H_

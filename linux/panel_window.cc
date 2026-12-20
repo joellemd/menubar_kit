@@ -21,6 +21,10 @@ gboolean FocusOutCallback(GtkWidget*, GdkEvent*, gpointer user_data) {
   return FALSE;
 }
 
+void FirstFrameCallback(gpointer user_data) {
+  static_cast<PanelWindow*>(user_data)->OnFirstFrame();
+}
+
 gboolean DeleteEventCallback(GtkWidget*, GdkEvent*, gpointer user_data) {
   static_cast<PanelWindow*>(user_data)->OnDeleteEvent();
   // Keep the window (and the engine in it); the panel only hides.
@@ -76,10 +80,13 @@ PanelWindow::PanelWindow(
                    this);
   g_signal_connect(window_, "delete-event", G_CALLBACK(DeleteEventCallback),
                    this);
+  g_signal_connect_swapped(view_, "first-frame",
+                           G_CALLBACK(FirstFrameCallback), this);
 }
 
 PanelWindow::~PanelWindow() {
   g_signal_handlers_disconnect_by_data(window_, this);
+  g_signal_handlers_disconnect_by_data(view_, this);
   // Destroying the window destroys the view and shuts its engine down.
   gtk_widget_destroy(GTK_WIDGET(window_));
   g_object_unref(window_);
@@ -91,11 +98,31 @@ void PanelWindow::Preload() {
   gtk_widget_realize(GTK_WIDGET(view_));
 }
 
+void PanelWindow::OnFirstFrame() {
+  has_first_frame_ = true;
+  if (show_pending_) {
+    show_pending_ = false;
+    ShowNow(pending_x_, pending_y_);
+  }
+}
+
 void PanelWindow::Show(int x, int y) {
   if (IsVisible()) {
     gtk_window_present(window_);
     return;
   }
+  if (!has_first_frame_) {
+    // Start the engine hidden; the window shows with its first frame.
+    show_pending_ = true;
+    pending_x_ = x;
+    pending_y_ = y;
+    Preload();
+    return;
+  }
+  ShowNow(x, y);
+}
+
+void PanelWindow::ShowNow(int x, int y) {
   gtk_window_resize(window_, width_, height_);
   Place(x, y);
   gtk_widget_show(GTK_WIDGET(window_));
@@ -108,6 +135,7 @@ void PanelWindow::Show(int x, int y) {
 }
 
 void PanelWindow::Hide() {
+  show_pending_ = false;
   if (!IsVisible()) return;
   gtk_widget_hide(GTK_WIDGET(window_));
   on_visibility_(false);
