@@ -1,8 +1,8 @@
 # menubar_kit
 
-Menu bar items for Flutter apps on macOS, and tray icons on Linux: native
-menus that take Dart callbacks, and optional panels drawn entirely with
-Flutter widgets.
+Menu bar items for Flutter apps on macOS, and tray icons on Windows and
+Linux: native menus that take Dart callbacks, and optional panels drawn
+entirely with Flutter widgets (macOS and Windows).
 
 ![Four menu bar panels built with menubar_kit: a status center, a list of virtual machines, a music player and a system monitor](https://raw.githubusercontent.com/joellemd/menubar_kit/main/doc/screenshots/hero.png)
 
@@ -29,8 +29,9 @@ await MenubarItem.create(
 - **Keeps running.** Closing the main window no longer quits the app, so its
   menu bar items stay. Clicking the Dock icon brings the window back.
 - **Accessible by default.** Every item requires a VoiceOver label.
-- **Linux too.** The same Dart code shows a tray icon with a native menu on
-  Linux, and opens panels in a window next to it. See [Linux](#linux).
+- **Windows and Linux too.** The same Dart code shows a tray icon with a
+  native menu. Windows also opens panels in a window next to the icon. See
+  [Windows](#windows) and [Linux](#linux).
 
 ## Screenshots
 
@@ -73,6 +74,7 @@ The charts, the vinyl disc, the waveform and the status dots are drawn with
 - [Accessibility](#accessibility)
 - [API reference](#api-reference)
 - [Linux](#linux)
+- [Windows](#windows)
 - [Memory use](#memory-use)
 - [Limitations](#limitations)
 - [Example app](#example-app)
@@ -81,10 +83,11 @@ The charts, the vinyl disc, the waveform and the status dots are drawn with
 
 | | Minimum |
 | --- | --- |
-| Platform | macOS, Linux |
+| Platform | macOS, Linux, Windows |
 | macOS | 10.15 (SF Symbols need 11; section headers, badges and palettes need 14; subtitles need 14.4) |
 | Linux | A desktop with a StatusNotifierItem tray: Ubuntu, KDE Plasma, Cinnamon, XFCE, Budgie and others. Plain GNOME needs the [AppIndicator extension](https://extensions.gnome.org/extension/615/appindicator-support/), which Ubuntu includes. No packages to install. |
-| Flutter | 3.19 on macOS. The Linux side is built against the Flutter 3.50 headers; older versions may lack `fl_view_set_background_color`. |
+| Windows | Windows 10 or 11 |
+| Flutter | 3.19 |
 | Dart | 3.3 |
 
 ## Installation
@@ -277,17 +280,6 @@ function. It must be in `lib/main.dart` and marked as an entry point:
 void instancesPanel() => runMenubarPanel(const InstancesPanel());
 ```
 
-For Linux, also hand panel engines to it at the top of `main`. Linux starts
-every engine at `main()`, so this line sends panel engines to their
-function. On macOS it does nothing.
-
-```dart
-void main(List<String> args) {
-  if (startMenubarPanel(args, {'instancesPanel': instancesPanel})) return;
-  runApp(const MyApp());
-}
-```
-
 ### 2. Attach it to an item
 
 ```dart
@@ -393,13 +385,13 @@ MenubarKitPlugin.registerPanelPlugins = { registry in
 }
 ```
 
-On Linux, add this to `linux/runner/my_application.cc`, at the start of
-`my_application_activate`:
+On Windows, add this to `windows/runner/flutter_window.cpp`, at the start of
+`FlutterWindow::OnCreate`:
 
 ```cpp
-#include <menubar_kit/menubar_kit_plugin.h>
+#include <menubar_kit/menubar_kit_plugin_c_api.h>
 
-menubar_kit_plugin_set_panel_plugin_registrant(fl_register_plugins);
+MenubarKitPluginSetPanelPluginRegistrant(RegisterPlugins);
 ```
 
 ### Why a panel runs in its own engine
@@ -477,32 +469,34 @@ For an app that never shows a Dock icon, even during launch, add this to
 | `MenubarShortcut`, `MenubarBadge`, `MenubarPaletteOption` | Details of menu entries. |
 | `MenubarPanel` | Configuration of an item's Flutter panel. |
 | `runMenubarPanel`, `MenubarPanelHost` | Used inside a panel. |
-| `startMenubarPanel` | Hands panel engines to their function on Linux. |
 | `MenubarApp` | Main window, Dock icon, keep-running, quit and releasing unused panel engines. |
 | `MenubarEvent` and subclasses | Every click, selection and open/close, from `item.events`. Most apps never need these. |
 
 ## Linux
 
-The same Dart code runs on Linux. Items appear in the system tray as a
+The same Dart code runs on Linux, as a standard tray icon with a native
+menu, like [tray_manager](https://pub.dev/packages/tray_manager). Items
+appear in the system tray as a
 [StatusNotifierItem](https://www.freedesktop.org/wiki/Specifications/StatusNotifierItem/),
-the standard Ubuntu, KDE and most other desktops use, with a native menu
+the standard Ubuntu, KDE and most other desktops use, with the menu
 published over D-Bus. menubar_kit talks to D-Bus through GLib, which Flutter
 already uses, so your users install nothing extra.
 
+Linux has no panels: a click on an item with a panel opens its menu, and
+`openPanel` does nothing. Give such items a menu.
+
 ### Setup
 
-1. Add `startMenubarPanel` at the top of `main`, if you have panels (see
-   [Panels](#1-add-an-entry-point)).
-2. Give SF Symbols a Linux icon: SF Symbols exist only on macOS, so name an
-   icon from the user's icon theme as well:
+Give SF Symbols a Linux icon. SF Symbols exist only on macOS, so name an
+icon from the user's icon theme as well:
 
-   ```dart
-   const MenubarIcon.sfSymbol('server.rack', linuxName: 'network-server')
-   ```
+```dart
+const MenubarIcon.sfSymbol('server.rack', linuxName: 'network-server')
+```
 
-   Names follow the
-   [freedesktop icon naming spec](https://specifications.freedesktop.org/icon-naming-spec/latest/).
-   Asset, file, byte and drawn icons need nothing: they work on both.
+Names follow the
+[freedesktop icon naming spec](https://specifications.freedesktop.org/icon-naming-spec/latest/).
+Asset, file, byte and drawn icons need nothing: they work everywhere.
 
 ### What works on Linux
 
@@ -510,38 +504,16 @@ already uses, so your users install nothing extra.
 | --- | --- |
 | Icon, tooltip, label | Yes. The `title` next to the icon shows on Ubuntu and other trays that support it; KDE shows it in the tooltip. |
 | Template icons | Drawn in white, to suit the dark panels of Ubuntu and most desktops. Use `template: false` for a colored logo. |
-| Menus, separators, submenus, checkmarks | Yes |
+| Menus, separators, submenus, checkmarks, icons | Yes |
 | Section headers | A dimmed item |
 | Palettes | A submenu of choices, with radio or check marks |
 | Shortcuts | Shown next to the item, with Ctrl in place of ⌘. Not triggered by the keyboard. |
 | Badges, subtitles, menu item tooltips | Not shown |
+| Clicks | The tray opens the menu. `onClick` is called where the tray allows it: on a single click on KDE, on a double or middle click on Ubuntu. |
 | `item.showMenu()` | Does nothing: trays open menus themselves |
-| Left click with `onClick` or a panel | Depends on the tray. KDE calls `onClick` or opens the panel on a single click. Ubuntu's tray opens the menu on a single click and calls the app on a **double click** (or a middle click), so there a double click opens the panel. Panel items also get an **Open panel** entry at the top of their menu (rename it with `MenubarPanel(linuxMenuTitle: ...)`, or pass `null` if your menu has its own). |
-| Panels | A borderless window next to the icon, closed by clicking elsewhere |
+| Panels | Not on Linux. Items with a panel show their menu. |
 | Keep running | Closing the main window hides it while the app has items |
-| `setShowInDock`, `activatesApp` | Do nothing: Linux has no Dock icon, and the panel window always takes focus |
-
-### Panels on Linux
-
-Linux has no popover like macOS, so a panel opens as a borderless window
-with rounded corners, placed under the icon (or above it, for a panel at the
-bottom of the screen). It closes when it loses focus, unless its behavior is
-`applicationDefined`. `runMenubarPanel` paints a light or dark background
-behind your widgets to match the system setting, since there is no native
-material to show through.
-
-On Wayland, apps cannot choose where their windows open, so the compositor
-places the panel, usually in the middle of the screen. To open it under the
-icon, run the app under XWayland:
-
-```sh
-GDK_BACKEND=x11 ./my_app
-```
-
-Under XWayland, a panel whose engine starts on first open can fail to get
-an OpenGL context on some graphics drivers (we saw this in a virtual
-machine), and opens empty. Panels with `preload: true` start with the app
-and are not affected.
+| `setShowInDock` | Does nothing: Linux has no Dock icon |
 
 ### Trying it
 
@@ -550,6 +522,55 @@ cd example
 flutter create --platforms=linux .   # adds the Linux runner once
 flutter run -d linux
 ```
+
+## Windows
+
+The same Dart code runs on Windows. Items appear in the taskbar's
+notification area, with a native Win32 menu. Nothing to install.
+
+### Setup
+
+Nothing beyond macOS: the same panels and entrypoints work.
+
+SF Symbols do not exist on Windows: an item with one shows the app's own
+icon in the tray, and menu entries with one show no icon. For your own icon,
+use an asset, file, byte or drawn icon.
+
+### What works on Windows
+
+| Feature | Windows |
+| --- | --- |
+| Icon, tooltip, label | Yes. Windows has no text next to tray icons, so `title` is not shown. |
+| Template icons | Drawn in white on a dark taskbar and black on a light one, and redrawn when that setting changes. Use `template: false` for a colored logo. |
+| Menus, separators, submenus, checkmarks, icons | Yes |
+| Section headers | A dimmed item |
+| Palettes | A submenu of choices, with radio or check marks |
+| Shortcuts | Shown next to the item, with Ctrl in place of ⌘. Not triggered by the keyboard. |
+| Badges, subtitles, menu item tooltips | Not shown |
+| `item.showMenu()` | Yes |
+| Left click with `onClick` or a panel | Yes, on a single click. A right click opens the menu. |
+| Panels | Basic: a borderless window next to the icon, closed by clicking elsewhere |
+| Keep running | Closing the main window hides it while the app has items |
+| `setShowInDock`, `activatesApp` | Do nothing: the tray icon is separate from the taskbar button, and the panel window always takes focus |
+
+### Panels on Windows
+
+A panel opens as a borderless window above the tray icon (or next to it,
+for a taskbar on another edge of the screen), with rounded corners on
+Windows 11. It closes when it loses focus, unless its behavior is
+`applicationDefined`. `runMenubarPanel` paints a light or dark background
+behind your widgets to match the system setting.
+
+### Trying it
+
+```sh
+cd example
+flutter create --platforms=windows .   # adds the Windows runner once
+flutter run -d windows
+```
+
+Set `MENUBAR_KIT_LOG=1` before running to print what the plugin does
+(clicks, menus, panels) to the console.
 
 ## Memory use
 
@@ -626,9 +647,10 @@ rarely.
   panel's engine is kept for reuse until you call
   `MenubarApp.releaseUnusedPanels()`, and each remove-and-recreate adds about
   4 MB per panel. See [Memory use](#memory-use).
-- **macOS and Linux only.** Windows support is planned.
-- **On Linux, panel placement depends on the display server.** Exact on X11,
-  decided by the compositor on Wayland. See [Linux](#linux).
+- **Panels on Windows are basic.** A plain window next to the icon, with no
+  arrow or blur.
+- **No panels on Linux.** Linux items are tray icons with a menu. See
+  [Linux](#linux).
 - **On Linux, the tray decides how items look.** Plain GNOME shows no tray
   without the AppIndicator extension.
 
@@ -643,9 +665,9 @@ switch between the setups measured under [Memory use](#memory-use).
 cd example
 flutter run -d macos
 
-# Linux: add the Linux runner once, then run
-flutter create --platforms=linux .
-flutter run -d linux
+# Linux or Windows: add the runner once, then run
+flutter create --platforms=linux .     # or --platforms=windows
+flutter run -d linux                   # or -d windows
 ```
 
 ## License

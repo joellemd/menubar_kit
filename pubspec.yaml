@@ -1,5 +1,5 @@
 name: menubar_kit
-description: Menu bar items on macOS and tray icons on Linux, with native menus, required accessibility labels, and panels drawn entirely with Flutter widgets.
+description: Menu bar items on macOS and tray icons on Linux and Windows, with native menus, required accessibility labels, and panels drawn entirely with Flutter widgets.
 version: 0.2.0
 repository: https://github.com/joellemd/menubar_kit
 issue_tracker: https://github.com/joellemd/menubar_kit/issues
@@ -7,9 +7,9 @@ issue_tracker: https://github.com/joellemd/menubar_kit/issues
 topics:
   - macos
   - linux
+  - windows
   - menu-bar
   - tray
-  - desktop
 
 screenshots:
   - description: Four menu bar panels drawn with Flutter widgets.
@@ -44,3 +44,5 @@ flutter:
         pluginClass: MenubarKitPlugin
       linux:
         pluginClass: MenubarKitPlugin
+      windows:
+        pluginClass: MenubarKitPluginCApi

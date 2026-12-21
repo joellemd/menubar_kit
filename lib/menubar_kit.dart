@@ -1,4 +1,4 @@
-/// Menu bar items (macOS) and tray icons (Linux) with native menus and
+/// Menu bar items (macOS) and tray icons (Linux, Windows) with native menus and
 /// panels drawn by Flutter.
 library menubar_kit;
 

@@ -10,18 +10,7 @@ import 'panels/panel_kit.dart';
 import 'panels/system_panel.dart';
 import 'status_panel.dart';
 
-void main(List<String> args) {
-  // On Linux every panel engine starts here; this sends it to its panel.
-  if (startMenubarPanel(args, {
-    'statusPanel': statusPanel,
-    'instancesPanel': instancesPanel,
-    'nowPlayingPanel': nowPlayingPanel,
-    'systemPanel': systemPanel,
-  })) {
-    return;
-  }
-  runApp(const ExampleApp());
-}
+void main() => runApp(const ExampleApp());
 
 /// The menu bar panel. Runs in its own engine, so it must live in main.dart
 /// and be marked as an entry point.
@@ -104,8 +93,6 @@ class _HomePageState extends State<HomePage> {
       panel: const MenubarPanel(
         entrypoint: 'statusPanel',
         size: Size(380, 520),
-        // The menu below already has an Open panel entry.
-        linuxMenuTitle: null,
       ),
     );
     _subscriptions

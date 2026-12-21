@@ -48,8 +48,8 @@ class MenubarChannel {
         if (event != null) _events.add(event);
       case 'setVisible':
         visible.value = args == true;
-        // A panel shown again must draw a new frame: on Linux the window
-        // keeps no picture while it is hidden.
+        // A panel shown again must draw a new frame: its window may have
+        // kept no picture while it was hidden.
         if (visible.value) SchedulerBinding.instance.scheduleForcedFrame();
       case 'onMessage':
         final map = args as Map<Object?, Object?>;

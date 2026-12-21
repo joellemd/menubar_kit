@@ -16,8 +16,6 @@ class StatusItemDelegate {
   // A left (or middle) click, with the click position in screen
   // coordinates. Some trays send 0, 0.
   virtual void OnActivate(const std::string& item_id, int x, int y) = 0;
-  // The menu entry that opens the item's panel was chosen.
-  virtual void OnOpenPanel(const std::string& item_id) = 0;
   // A right click on an item the tray does not show a menu for.
   virtual void OnContextMenu(const std::string& item_id, int x, int y) = 0;
   virtual void OnMenuSelected(const std::string& item_id,
@@ -112,7 +110,6 @@ class StatusItem {
   std::string right_click_ = "menu";
 
   std::vector<MenuNode> nodes_;
-  int open_panel_node_ = -1;
   guint32 revision_ = 0;
 };
 

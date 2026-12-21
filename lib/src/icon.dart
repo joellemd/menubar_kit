@@ -26,7 +26,8 @@ abstract class MenubarIcon {
   /// SF Symbols exist only on macOS. On Linux the icon named [linuxName] in
   /// the user's icon theme is shown instead, for example `network-server` or
   /// `security-high` (see the freedesktop icon naming spec). Without
-  /// [linuxName], Linux shows no icon.
+  /// [linuxName], Linux shows no icon. Windows shows the app's own icon in
+  /// the tray and no icon in menus: use an image icon for a custom one.
   const factory MenubarIcon.sfSymbol(
     String name, {
     double pointSize,
@@ -35,7 +36,7 @@ abstract class MenubarIcon {
   }) = _SymbolIcon;
 
   /// An image from the app's assets (PNG or PDF on macOS; PNG, JPEG or SVG
-  /// on Linux). Use a black shape on a
+  /// on Linux; PNG, JPEG, BMP, GIF or ICO on Windows). Use a black shape on a
   /// transparent background with [template] true for a native look.
   const factory MenubarIcon.asset(String path, {bool template}) = _AssetIcon;
 

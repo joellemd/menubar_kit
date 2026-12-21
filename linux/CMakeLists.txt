@@ -13,7 +13,6 @@ set(PLUGIN_NAME "menubar_kit_plugin")
 list(APPEND PLUGIN_SOURCES
   "menubar_kit_plugin.cc"
   "status_item.cc"
-  "panel_window.cc"
   "icons.cc"
 )
 

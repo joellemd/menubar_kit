@@ -18,12 +18,12 @@ enum MenubarPanelBehavior {
 }
 
 /// Optional: a popover under the item whose content is a Flutter widget tree.
-/// On Linux it is a borderless window next to the tray icon.
+/// On Windows it is a borderless window next to the tray icon. Linux has no
+/// panels: there a click opens the item's menu, as with any tray icon.
 ///
 /// The panel runs in its own Flutter engine, started at [entrypoint]: a
 /// top-level function in `lib/main.dart` marked `@pragma('vm:entry-point')`
-/// that calls [runMenubarPanel]. On Linux, also list it in
-/// [startMenubarPanel] at the top of `main`.
+/// that calls [runMenubarPanel].
 class MenubarPanel {
   const MenubarPanel({
     required this.entrypoint,
@@ -32,7 +32,6 @@ class MenubarPanel {
     this.preload = true,
     this.animates = true,
     this.activatesApp = true,
-    this.linuxMenuTitle = 'Open panel',
   });
 
   final String entrypoint;
@@ -46,15 +45,9 @@ class MenubarPanel {
 
   /// Make the app active when the panel opens, so text fields get keyboard
   /// focus. In an app with a main window this also brings that window forward.
-  /// macOS only: on Linux the panel is a window of its own and always takes
-  /// focus.
+  /// macOS only: on Windows the panel is a window of its own and always
+  /// takes focus.
   final bool activatesApp;
-
-  /// Linux only: the title of a menu entry that opens the panel, added at
-  /// the top of the item's menu. Ubuntu's tray opens the menu on every
-  /// click, so without it a tray click cannot open the panel. null leaves
-  /// it out, for menus that already have their own entry.
-  final String? linuxMenuTitle;
 
   Map<String, Object?> toMap() => {
         'entrypoint': entrypoint,
@@ -64,11 +57,11 @@ class MenubarPanel {
         'preload': preload,
         'animates': animates,
         'activatesApp': activatesApp,
-        if (linuxMenuTitle != null) 'linuxMenuTitle': linuxMenuTitle,
       };
 }
 
-/// An item in the macOS menu bar, or in the system tray on Linux.
+/// An item in the macOS menu bar, or in the system tray on Linux and
+/// Windows.
 ///
 /// ```dart
 /// final item = await MenubarItem.create(
@@ -181,8 +174,8 @@ class MenubarItem {
     return _send('updateItem');
   }
 
-  /// Opens the item's menu. macOS only: on Linux the tray opens menus itself
-  /// and apps cannot open one from code.
+  /// Opens the item's menu, on macOS and Windows. On Linux the tray opens
+  /// menus itself and apps cannot open one from code, so this does nothing.
   Future<void> showMenu() => _channel.invoke<void>('showMenu', {'id': id});
 
   Future<void> remove() async {
@@ -270,7 +263,7 @@ class MenubarApp {
   /// On by default once an item exists: closing the main window no longer
   /// quits the app, so its menu bar items keep running. Clicking the Dock
   /// icon (macOS), or calling [showMainWindow], brings the window back. On
-  /// Linux, closing the window hides it.
+  /// Linux and Windows, closing the window hides it.
   /// Pass false to let the app quit when its window closes.
   static Future<void> setKeepRunning(bool enabled) =>
       MenubarChannel.instance.invoke<void>('setKeepRunning', {'enabled': enabled});
@@ -287,7 +280,7 @@ class MenubarApp {
 
   /// false turns the app into a menu-bar-only app: no Dock icon and no app
   /// menu. true brings them back. Takes effect immediately. Does nothing on
-  /// Linux, which has no Dock icon.
+  /// Linux and Windows, which have no Dock icon.
   static Future<void> setShowInDock(bool show) =>
       MenubarChannel.instance.invoke<void>('setShowInDock', {'show': show});
 }

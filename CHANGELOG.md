@@ -1,19 +1,16 @@
 ## 0.2.0
 
-- Linux support: tray icons (StatusNotifierItem) with native menus over
-  D-Bus, and Flutter panels in a borderless window next to the icon. No
-  packages for users to install.
-- `startMenubarPanel(args, panels)`: on Linux every panel engine starts at
-  `main()`; call it first thing in `main` to hand it to its panel.
-- `MenubarIcon.sfSymbol(..., linuxName:)` names the icon to show on Linux.
-- On Linux, `runMenubarPanel` paints a light or dark rounded background.
-- `menubar_kit_plugin_set_panel_plugin_registrant` lets Linux panels use the
+- Windows support: tray icons in the notification area with native Win32
+  menus (icons, checkmarks, submenus, palettes), single-click `onClick` and
+  panels, `item.showMenu()`, and basic Flutter panels in a borderless window
+  above the icon. Template icons follow the taskbar's light or dark setting.
+  `MenubarKitPluginSetPanelPluginRegistrant` lets Windows panels use the
   app's other plugins.
-- `MenubarPanel.linuxMenuTitle`: on Linux, panel items get an "Open panel"
-  menu entry, since Ubuntu's tray opens the menu on every click.
+- Linux support: tray icons (StatusNotifierItem) with native menus over
+  D-Bus, like tray_manager. No packages for users to install. Linux has no
+  panels: items with a panel show their menu.
+- `MenubarIcon.sfSymbol(..., linuxName:)` names the icon to show on Linux.
 - Panels draw a fresh frame each time they are shown.
-- On Linux, a panel window opens once its first frame is drawn, so panels
-  that start on first open are no longer empty.
 
 ## 0.1.1
 

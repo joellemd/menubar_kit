@@ -20,13 +20,14 @@ import 'events.dart';
 /// panel is wrapped in a [TickerMode]). Pause your own timers too with
 /// [MenubarPanelHost.visible].
 ///
-/// Linux has no native popover, so there the panel gets a rounded
-/// background that follows the system's light or dark setting.
+/// Windows has no native popover, so there the panel gets a background
+/// that follows the system's light or dark setting (Windows 11 rounds the
+/// window's corners itself).
 void runMenubarPanel(Widget panel) {
   WidgetsFlutterBinding.ensureInitialized();
   final visible = MenubarChannel.instance.visible;
-  final content = defaultTargetPlatform == TargetPlatform.linux
-      ? _LinuxPanelFrame(child: panel)
+  final content = defaultTargetPlatform == TargetPlatform.windows
+      ? _PanelFrame(child: panel)
       : panel;
   runApp(ValueListenableBuilder<bool>(
     valueListenable: visible,
@@ -36,55 +37,16 @@ void runMenubarPanel(Widget panel) {
   ));
 }
 
-const _panelArgument = '--menubar-kit-panel=';
-
-/// Starts a panel engine on Linux. Call it first thing in `main`:
-///
-/// ```dart
-/// void main(List<String> args) {
-///   if (startMenubarPanel(args, {'statusPanel': statusPanel})) return;
-///   runApp(const MyApp());
-/// }
-/// ```
-///
-/// On Linux every panel engine starts at `main()`, with the panel's
-/// entrypoint name in [args]. This calls the matching function from
-/// [panels] and returns true. In the app's own engine, and on macOS, it
-/// does nothing and returns false.
-bool startMenubarPanel(
-  List<String> args,
-  Map<String, void Function()> panels,
-) {
-  for (final argument in args) {
-    if (!argument.startsWith(_panelArgument)) continue;
-    final name = argument.substring(_panelArgument.length);
-    final entry = panels[name];
-    if (entry == null) {
-      throw StateError(
-        'menubar_kit: no panel named "$name" was passed to '
-        'startMenubarPanel. Add it: startMenubarPanel(args, '
-        "{'$name': $name, ...}).",
-      );
-    }
-    entry();
-    return true;
-  }
-  return false;
-}
-
-class _LinuxPanelFrame extends StatefulWidget {
-  const _LinuxPanelFrame({required this.child});
+class _PanelFrame extends StatefulWidget {
+  const _PanelFrame({required this.child});
 
   final Widget child;
 
   @override
-  State<_LinuxPanelFrame> createState() => _LinuxPanelFrameState();
+  State<_PanelFrame> createState() => _PanelFrameState();
 }
 
-class _LinuxPanelFrameState extends State<_LinuxPanelFrame>
-    with WidgetsBindingObserver {
-  static const _radius = BorderRadius.all(Radius.circular(12));
-
+class _PanelFrameState extends State<_PanelFrame> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
@@ -104,21 +66,15 @@ class _LinuxPanelFrameState extends State<_LinuxPanelFrame>
   Widget build(BuildContext context) {
     final dark = WidgetsBinding.instance.platformDispatcher.platformBrightness ==
         Brightness.dark;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: dark ? const Color(0xFF2B2B2B) : const Color(0xFFF6F6F6),
-        borderRadius: _radius,
-        border: Border.all(
-          color: dark ? const Color(0x33FFFFFF) : const Color(0x22000000),
-        ),
-      ),
-      child: ClipRRect(borderRadius: _radius, child: widget.child),
+    return ColoredBox(
+      color: dark ? const Color(0xFF2B2B2B) : const Color(0xFFF6F6F6),
+      child: widget.child,
     );
   }
 }
 
 /// Used from inside a panel to talk to the app and control the popover (a
-/// window near the tray icon on Linux).
+/// window near the tray icon on Windows).
 class MenubarPanelHost {
   MenubarPanelHost._();
 
