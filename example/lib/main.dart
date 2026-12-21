@@ -86,10 +86,14 @@ class _HomePageState extends State<HomePage> {
   Future<void> _setUp({bool showcase = true}) async {
     final item = await MenubarItem.create(
       id: 'status',
-      icon: const MenubarIcon.sfSymbol('shield.lefthalf.filled'),
+      icon: const MenubarIcon.sfSymbol('shield.lefthalf.filled',
+          linuxName: 'security-high'),
       label: _label(),
       menu: _menu(),
-      panel: const MenubarPanel(entrypoint: 'statusPanel', size: Size(380, 520)),
+      panel: const MenubarPanel(
+        entrypoint: 'statusPanel',
+        size: Size(380, 520),
+      ),
     );
     _subscriptions
       ..add(item.events.listen(_onEvent))
@@ -125,7 +129,7 @@ class _HomePageState extends State<HomePage> {
   Future<void> _testMenuOnly() => _memoryTest('One menu-only item', () async {
         _extraItems.add(await MenubarItem.create(
           id: 'menuOnly',
-          icon: const MenubarIcon.sfSymbol('star'),
+          icon: const MenubarIcon.sfSymbol('star', linuxName: 'starred'),
           label: 'Menu only',
           menu: [MenubarMenuAction('Quit', onSelected: MenubarApp.quit)],
         ));

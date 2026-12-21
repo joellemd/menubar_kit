@@ -22,13 +22,21 @@ abstract class MenubarIcon {
 
   /// An SF Symbol by name, for example `shield` or `doc.on.clipboard`.
   /// Drawn as a template image, so it adapts to light and dark menu bars.
+  ///
+  /// SF Symbols exist only on macOS. On Linux the icon named [linuxName] in
+  /// the user's icon theme is shown instead, for example `network-server` or
+  /// `security-high` (see the freedesktop icon naming spec). Without
+  /// [linuxName], Linux shows no icon. Windows shows the app's own icon in
+  /// the tray and no icon in menus: use an image icon for a custom one.
   const factory MenubarIcon.sfSymbol(
     String name, {
     double pointSize,
     MenubarSymbolWeight weight,
+    String? linuxName,
   }) = _SymbolIcon;
 
-  /// An image from the app's assets (PNG or PDF). Use a black shape on a
+  /// An image from the app's assets (PNG or PDF on macOS; PNG, JPEG or SVG
+  /// on Linux; PNG, JPEG, BMP, GIF or ICO on Windows). Use a black shape on a
   /// transparent background with [template] true for a native look.
   const factory MenubarIcon.asset(String path, {bool template}) = _AssetIcon;
 
@@ -62,11 +70,13 @@ class _SymbolIcon extends MenubarIcon {
     this.name, {
     this.pointSize = 15,
     this.weight = MenubarSymbolWeight.regular,
+    this.linuxName,
   });
 
   final String name;
   final double pointSize;
   final MenubarSymbolWeight weight;
+  final String? linuxName;
 
   @override
   Future<Map<String, Object?>> toMap() async => {
@@ -74,6 +84,7 @@ class _SymbolIcon extends MenubarIcon {
         'name': name,
         'pointSize': pointSize,
         'weight': weight.name,
+        if (linuxName != null) 'linuxName': linuxName,
       };
 }
 

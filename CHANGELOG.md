@@ -1,3 +1,17 @@
+## 0.2.0
+
+- Windows support: tray icons in the notification area with native Win32
+  menus (icons, checkmarks, submenus, palettes), single-click `onClick` and
+  panels, `item.showMenu()`, and basic Flutter panels in a borderless window
+  above the icon. Template icons follow the taskbar's light or dark setting.
+  `MenubarKitPluginSetPanelPluginRegistrant` lets Windows panels use the
+  app's other plugins.
+- Linux support: tray icons (StatusNotifierItem) with native menus over
+  D-Bus, like tray_manager. No packages for users to install. Linux has no
+  panels: items with a panel show their menu.
+- `MenubarIcon.sfSymbol(..., linuxName:)` names the icon to show on Linux.
+- Panels draw a fresh frame each time they are shown.
+
 ## 0.1.1
 
 - README images load from GitHub, so they show on pub.dev.

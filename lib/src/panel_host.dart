@@ -19,18 +19,62 @@ import 'events.dart';
 /// While the popover is closed, animations in the panel are paused (the
 /// panel is wrapped in a [TickerMode]). Pause your own timers too with
 /// [MenubarPanelHost.visible].
+///
+/// Windows has no native popover, so there the panel gets a background
+/// that follows the system's light or dark setting (Windows 11 rounds the
+/// window's corners itself).
 void runMenubarPanel(Widget panel) {
   WidgetsFlutterBinding.ensureInitialized();
   final visible = MenubarChannel.instance.visible;
+  final content = defaultTargetPlatform == TargetPlatform.windows
+      ? _PanelFrame(child: panel)
+      : panel;
   runApp(ValueListenableBuilder<bool>(
     valueListenable: visible,
     builder: (context, isVisible, child) =>
         TickerMode(enabled: isVisible, child: child!),
-    child: panel,
+    child: content,
   ));
 }
 
-/// Used from inside a panel to talk to the app and control the popover.
+class _PanelFrame extends StatefulWidget {
+  const _PanelFrame({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_PanelFrame> createState() => _PanelFrameState();
+}
+
+class _PanelFrameState extends State<_PanelFrame> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangePlatformBrightness() => setState(() {});
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+        Brightness.dark;
+    return ColoredBox(
+      color: dark ? const Color(0xFF2B2B2B) : const Color(0xFFF6F6F6),
+      child: widget.child,
+    );
+  }
+}
+
+/// Used from inside a panel to talk to the app and control the popover (a
+/// window near the tray icon on Windows).
 class MenubarPanelHost {
   MenubarPanelHost._();
 
